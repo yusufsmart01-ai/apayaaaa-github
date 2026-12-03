@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You · Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Parisienne&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Library Confetti untuk efek Popper -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Palet Warna Soft Anime Sky */
+    --sky-top: #d4e4ff;
+    --sky-mid: #fce6f0;
+    --sky-bot: #ffe8d6;
+    
+    --text-dark: #4a3b4f;
+    --text-soft: #7a6a7d;
+    --accent-pink: #ffb7c5;
+    --accent-deep: #f08a9f;
+    --accent-gold: #f5d79e;
+    
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(255, 255, 255, 1);
+    --glass-shadow: 0 10px 25px rgba(200, 150, 180, 0.15);
+    
+    --font-display: 'Cormorant Garamond', serif;
+    --font-script: 'Parisienne', cursive;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font-body);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bot) 100%);
+    background-attachment: fixed; /* Tetap dipertahankan, fallback ada di media query */
+    color: var(--text-dark);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    width: 100%;
+    -webkit-overflow-scrolling: touch; /* Smooth scroll untuk iOS */
+  }
+
+  /* Efek Awan / Kabut Lembut */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.8) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(255, 200, 220, 0.3) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Efek Bokeh Khas Anime */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      radial-gradient(circle at 15% 30%, rgba(255, 255, 255, 0.7) 0%, transparent 8%),
+      radial-gradient(circle at 80% 40%, rgba(255, 255, 255, 0.5) 0%, transparent 12%),
+      radial-gradient(circle at 40% 80%, rgba(255, 230, 240, 0.6) 0%, transparent 15%),
+      radial-gradient(circle at 70% 10%, rgba(255, 255, 255, 0.4) 0%, transparent 6%);
+    pointer-events: none; z-index: 0;
+    animation: floatBokeh 10s infinite alternate ease-in-out;
+  }
+
+  @keyframes floatBokeh {
+    0% { transform: translateY(0) scale(1); opacity: 0.6; }
+    100% { transform: translateY(-20px) scale(1.05); opacity: 0.9; }
+  }
+
+  ::selection { background: var(--accent-pink); color: white; }
+
+  /* Floating elements */
+  .bg-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .bg-hearts span {
+    position: absolute; bottom: -40px;
+    animation: floatup linear infinite;
+    filter: drop-shadow(0 0 8px rgba(255, 180, 200, 0.3));
+    opacity: 0.3;
+  }
+  
+  @keyframes floatup {
+    0%   { transform: translateY(0) translateX(0) rotate(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) translateX(-30px) rotate(-45deg) scale(0.8); opacity: 0; }
+  }
+
+  /* Page system */
+  .page { display: none; position: relative; z-index: 2; }
+  .page.active { display: block; animation: pageIn 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  
+  .page-inner {
+    min-height: 100vh;
+    min-height: 100dvh; /* Support untuk iOS/Android modern */
+    padding: 80px 24px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; gap: 32px;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  /* =========================================
+     MYSTERIOUS ENVELOPE PAGE (HALAMAN AMPLOP)
+     ========================================= */
+  .envelope-inner {
+    perspective: 1200px;
+    justify-content: center;
+    gap: 40px;
+  }
+  
+  .envelope-text-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 2;
+  }
+
+  .envelope-text-top {
+    font-family: var(--font-script);
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--text-dark);
+    line-height: 1;
+    margin-bottom: 0;
+  }
+  
+  .envelope-text-bottom {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .envelope-container {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: floatEnvelope 4s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+  
+  .envelope-container:hover {
+    transform: scale(1.05) translateY(-10px);
+    animation-play-state: paused;
+  }
+
+  @keyframes floatEnvelope {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* Desain Amplop Misterius */
+  .envelope-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2b1d36 0%, #3f2b4d 100%);
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #3f2b4d 0%, #2b1d36 100%);
+    clip-path: polygon(0 0, 50% 55%, 100% 0);
+    border-radius: 12px 12px 0 0;
+    transform-origin: top;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 3;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.05);
+  }
+
+  .envelope-container:hover .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  /* Segel Lilin Emas */
+  .envelope-seal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    background: radial-gradient(circle at 30% 30%, #ffd700, #b8935a);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2b1d36;
+    font-size: 1.5rem;
+    z-index: 4;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255,255,255,0.6);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .envelope-container:hover .envelope-seal {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  /* Kertas Surat di Dalamnya */
+  .envelope-card {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: calc(100% - 30px);
+    height: calc(100% - 30px);
+    background: #1a131c;
+    border: 1px solid rgba(184, 147, 90, 0.4);
+    border-radius: 6px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .envelope-container:hover .envelope-card {
+    transform: translateY(-60px);
+  }
+
+  .envelope-card-heart {
+    font-size: 1.5rem;
+    color: #e6c28f;
+    margin-bottom: 10px;
+  }
+
+  .envelope-card-lines {
+    width: 60%;
+    height: 2px;
+    background: rgba(230, 194, 143, 0.4);
+    border-radius: 2px;
+    margin: 5px 0;
+  }
+  .envelope-card-lines:nth-child(2) { width: 70%; }
+  .envelope-card-lines:nth-child(4) { width: 50%; }
+
+  .tap-hint {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    animation: pulseHint 2s infinite;
+    margin-top: 20px;
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { opacity: 0.5; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-3px); }
+  }
+
+  /* Typography */
+  .eyebrow {
+    font-family: var(--font-body);
+    letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--accent-deep); font-weight: 600; font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    background: var(--glass-bg);
+    padding: 8px 20px; border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500; font-style: italic;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    color: var(--text-dark); line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  
+  .script {
+    font-family: var(--font-script);
+    font-size: clamp(3.5rem, 8vw, 6rem);
+    color: var(--accent-deep);
+    line-height: 1.2;
+    margin-top: -15px;
+    text-shadow: 0 4px 20px rgba(240, 138, 159, 0.3);
+  }
+  
+  .subtitle {
+    font-family: var(--font-body);
+    font-size: 1rem; line-height: 1.9;
+    color: var(--text-soft); max-width: 480px; font-weight: 400;
+  }
+
+  /* Ornamen Pembatas */
+  .divider { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 12px 0; }
+  .divider::before, .divider::after {
+    content: ''; width: 60px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent-pink), transparent);
+  }
+  .divider .diamond { 
+    width: 8px; height: 8px; background: var(--accent-pink); 
+    transform: rotate(45deg); box-shadow: 0 0 10px var(--accent-pink);
+  }
+
+  /* Tanggal */
+  .date-ribbon {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 20px; margin: 12px 0 0; animation: fadeUpSoft 1s 0.3s both;
+  }
+  .date-ribbon .line { width: 40px; height: 1px; background: var(--accent-pink); opacity: 0.5; }
+  .date-text {
+    font-family: var(--font-body); font-size: 0.85rem; font-weight: 600;
+    color: var(--accent-deep); letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid var(--glass-border);
+    padding: 8px 24px; border-radius: 99px;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+  }
+  .age-note {
+    font-family: var(--font-body); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.4em; text-transform: uppercase; color: var(--text-soft);
+    margin: 0 0 8px; animation: fadeUpSoft 1s 0.5s both;
+  }
+
+  @keyframes fadeUpSoft {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Tombol Soft */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 12px; padding: 16px 44px; border: none; 
+    border-radius: 999px;
+    font-family: var(--font-body); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative; overflow: hidden; z-index: 1;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #ffb7c5 0%, #f08a9f 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(240, 138, 159, 0.3);
+  }
+  
+  .btn-primary::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s ease; pointer-events: none;
+  }
+  .btn-primary:hover::before { left: 100%; }
+  
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #f08a9f 0%, #e06a82 100%);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 25px rgba(240, 138, 159, 0.4);
+  }
+  
+  .btn-outline {
+    background: #ffffff;
+    color: var(--accent-deep);
+    border: 1.5px solid var(--accent-pink);
+    box-shadow: 0 5px 15px rgba(240, 138, 159, 0.1);
+  }
+  
+  .btn-outline:hover {
+    background: #fff9fa;
+    border-color: var(--accent-deep);
+    color: var(--accent-deep);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(240, 138, 159, 0.2);
+  }
+  
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+
+  /* Polaroid */
+  .polaroid {
+    position: relative; background: #fff;
+    padding: 16px 16px 70px;
+    box-shadow: 0 20px 40px rgba(200, 150, 180, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transform: rotate(-4deg);
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s ease;
+    border-radius: 12px;
+  }
+  .polaroid:hover {
+    transform: rotate(0deg) scale(1.05) translateY(-10px);
+    box-shadow: 0 30px 60px rgba(200, 150, 180, 0.3);
+    z-index: 10;
+  }
+  
+  .polaroid::before {
+    content: ''; position: absolute; top: -12px; left: 50%;
+    transform: translateX(-50%) rotate(2deg);
+    width: 100px; height: 28px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255,255,255,0.9);
+    z-index: 2;
+    border-radius: 4px;
+  }
+  
+  .polaroid img {
+    width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;
+    position: relative; z-index: 2;
+    filter: brightness(1.05) saturate(1.1);
+    transition: filter 0.5s ease;
+    border-radius: 8px;
+  }
+  
+  .polaroid .photo-fallback {
+    position: absolute; inset: 16px 16px 70px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; z-index: 1;
+    background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+    border-radius: 8px;
+  }
+  
+  .polaroid-caption {
+    position: absolute; bottom: 20px; left: 0; right: 0; text-align: center;
+    font-family: var(--font-script); font-size: 1.8rem;
+    color: var(--accent-deep); z-index: 3;
+  }
+  
+  /* UKURAN FOTO DIPERKECIL UNTUK MOBILE AGAR TIDAK KELEBIHAN */
+  .landing-photo { width: min(260px, 75vw); margin: 20px auto; }
+
+  /* Ikon */
+  .icon-elegant {
+    font-size: 4rem; line-height: 1; display: inline-block;
+    animation: floating 4s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(240, 138, 159, 0.2));
+  }
+  
+  @keyframes floating {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  /* Halaman Surprise (Gabungan Landing & Kenangan) */
+  .surprise-inner {
+    justify-content: flex-start; padding-top: 80px; padding-bottom: 80px;
+    gap: 80px; max-width: 1000px;
+  }
+  .section-header { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 600px; }
+
+  /* Tambahan CSS untuk merapikan halaman gabungan */
+  .merged-landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .memory-block {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 60px; align-items: center; width: 100%;
+  }
+  .memory-photo-wrap { display: flex; justify-content: center; position: relative; }
+  /* FOTO KENANGAN UKURAN MAKSIMAL DI DESKTOP */
+  .memory-photo { width: 100%; max-width: 280px; transform: rotate(-5deg); }
+  
+  .memory-photo-wrap::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); width: 320px; height: 320px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
+    z-index: -1; pointer-events: none;
+  }
+
+  .memory-messages { display: flex; flex-direction: column; gap: 32px; }
+  .message {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.4rem; line-height: 1.6;
+    color: var(--text-dark); padding-left: 24px;
+    border-left: 3px solid var(--accent-pink);
+    text-align: left; position: relative;
+  }
+  .message::before {
+    content: '“'; position: absolute; top: -20px; left: 5px;
+    font-family: var(--font-display); font-size: 4rem; color: var(--accent-pink);
+    opacity: 0.5; line-height: 1;
+  }
+  
+  .scroll-hint {
+    font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+    color: var(--accent-deep); letter-spacing: 0.2em; text-transform: uppercase;
+    animation: bounceHint 3s ease-in-out infinite;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    text-align: center;
+  }
+  
+  @keyframes bounceHint {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50%      { transform: translateY(15px); opacity: 1; }
+  }
+
+  /* Kue */
+  .cake-section { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; position: relative; }
+  
+  .cake-section::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255, 220, 230, 0.6) 0%, transparent 60%);
+    z-index: -1; pointer-events: none;
+  }
+
+  .cake-wrap {
+    position: relative; width: 340px; height: 400px;
+    margin: 40px auto; cursor: pointer;
+    transition: transform 0.4s ease;
+  }
+  .cake-wrap:hover:not(.blown) { transform: translateY(-8px) scale(1.03); }
+
+  .cake-shadow {
+    position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+    width: 280px; height: 40px;
+    background: radial-gradient(ellipse, rgba(200, 150, 180, 0.2) 0%, transparent 70%);
+    border-radius: 50%; filter: blur(10px); z-index: 0;
+  }
+  
+  .cake-plate {
+    position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+    width: 310px; height: 45px;
+    background: radial-gradient(ellipse at 50% 30%, #fff 0%, #fdf5f6 40%, #f0e3e6 75%, #d4b9be 100%);
+    border-radius: 50%; z-index: 1;
+    box-shadow: inset 0 -5px 15px rgba(240, 138, 159, 0.1), inset 0 5px 10px #fff, 0 10px 20px rgba(200, 150, 180, 0.15);
+  }
+
+  .tier { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; border-radius: 10px 10px 15px 15px; }
+  
+  .tier::before {
+    content: ''; position: absolute; top: -14px; left: -8px; right: -8px;
+    height: 24px; background: #fff;
+    border-radius: 50% 50% 50% 50% / 100% 100% 30% 30%;
+    box-shadow: inset 0 -3px 5px rgba(200, 150, 180, 0.1), inset 0 3px 5px #fff, 0 5px 15px rgba(200, 150, 180, 0.1);
+    z-index: 3;
+  }
+  
+  .tier-1 {
+    bottom: 45px; width: 250px; height: 75px;
+    background: linear-gradient(180deg, #fff0f5 0%, #ffd1dc 40%, #ffb7c5 100%);
+    box-shadow: inset 0 -15px 25px rgba(240, 138, 159, 0.2), inset 10px 0 20px rgba(255,255,255,0.5), inset -10px 0 20px rgba(240, 138, 159, 0.1);
+  }
+  .tier-2 {
+    bottom: 120px; width: 190px; height: 65px;
+    background: linear-gradient(180deg, #fff9f0 0%, #ffe4c4 40%, #f5d79e 100%);
+    box-shadow: inset 0 -15px 25px rgba(245, 215, 158, 0.3), inset 8px 0 15px rgba(255,255,255,0.5), inset -8px 0 15px rgba(245, 215, 158, 0.1);
+  }
+  .tier-3 {
+    bottom: 185px; width: 130px; height: 55px;
+    background: linear-gradient(180deg, #fdfbf7 0%, #f8bbd0 40%, #f08a9f 100%);
+    box-shadow: inset 0 -15px 25px rgba(240, 138, 159, 0.2), inset 6px 0 12px rgba(255,255,255,0.5), inset -6px 0 12px rgba(240, 138, 159, 0.1);
+  }
+
+  .tier-1::after {
+    content: ''; position: absolute; top: -2px; left: -8px; right: -8px; height: 30px; z-index: 3; pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 12px 24px at 10% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 16px 30px at 30% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 10px 20px at 50% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 18px 32px at 70% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 14px 28px at 90% 0%, #fff 98%, transparent 100%);
+  }
+  .tier-2::after {
+    content: ''; position: absolute; top: -2px; left: -8px; right: -8px; height: 28px; z-index: 3; pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 10px 22px at 15% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 14px 26px at 35% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 12px 24px at 60% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 15px 28px at 85% 0%, #fff 98%, transparent 100%);
+  }
+  .tier-3::after {
+    content: ''; position: absolute; top: -2px; left: -8px; right: -8px; height: 26px; z-index: 3; pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 10px 20px at 20% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 12px 24px at 45% 0%, #fff 98%, transparent 100%),
+      radial-gradient(ellipse 11px 22px at 75% 0%, #fff 98%, transparent 100%);
+  }
+
+  .sprinkle { position: absolute; top: -14px; width: 5px; height: 10px; border-radius: 3px; z-index: 4; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .sprinkle.s1 { left: 15%; background: #ffe4b5; transform: rotate(30deg); }
+  .sprinkle.s2 { left: 30%; background: #b3e5fc; transform: rotate(-20deg); }
+  .sprinkle.s3 { left: 45%; background: #fff; transform: rotate(45deg); }
+  .sprinkle.s4 { left: 60%; background: #ffd1dc; transform: rotate(-15deg); }
+  .sprinkle.s5 { left: 75%; background: #e6e6fa; transform: rotate(60deg); }
+  .sprinkle.s6 { left: 85%; background: #fff; transform: rotate(-30deg); }
+
+  .candle {
+    position: absolute; bottom: 240px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 65px;
+    background: linear-gradient(90deg, #fdfbf7 0%, #ffffff 30%, #fdfbf7 70%, #f0e3e6 100%);
+    border-radius: 6px; z-index: 5;
+    box-shadow: inset 0 -5px 10px rgba(200, 150, 180, 0.1), 0 5px 15px rgba(0,0,0,0.05);
+  }
+  .candle::before {
+    content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 14px; background: #8a7085; border-radius: 1px;
+  }
+
+  .flame {
+    position: absolute; bottom: 305px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 40px; z-index: 6;
+    filter: drop-shadow(0 0 20px rgba(255, 180, 100, 0.8)) drop-shadow(0 0 40px rgba(255, 150, 50, 0.4));
+    animation: flicker 0.6s infinite alternate ease-in-out;
+    transform-origin: center bottom;
+  }
+  .flame::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffe4b5 30%, #ffb347 70%, #ff8c00 100%);
+    border-radius: 50% 50% 20% 20% / 70% 70% 30% 30%;
+  }
+  .flame::after {
+    content: ''; position: absolute; left: 50%; top: 45%; transform: translateX(-50%);
+    width: 10px; height: 15px;
+    background: radial-gradient(ellipse at 50% 70%, #ffffff 0%, #fff6a0 40%, transparent 100%);
+    border-radius: 50%;
+  }
+  
+  @keyframes flicker {
+    0%   { transform: translateX(-50%) scale(1, 1) rotate(0deg); }
+    25%  { transform: translateX(-50%) scale(1.05, 1.1) rotate(-1deg); }
+    50%  { transform: translateX(-50%) scale(0.95, 1.02) rotate(1deg); }
+    75%  { transform: translateX(-50%) scale(1.02, 1.05) rotate(-0.5deg); }
+    100% { transform: translateX(-50%) scale(1, 1) rotate(0deg); }
+  }
+  
+  .flame.blown { animation: puffOut 1.2s forwards; }
+  @keyframes puffOut {
+    0%   { transform: translateX(-50%) scale(1, 1); opacity: 1; }
+    40%  { transform: translateX(-50%) scale(1.5, 1.4) translateY(-10px); opacity: 0.8; }
+    100% { transform: translateX(-50%) scale(0.1, 0.05) translateY(-60px); opacity: 0; }
+  }
+
+  .smoke {
+    position: absolute; bottom: 305px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200, 200, 200, 0.5) 0%, transparent 70%);
+    opacity: 0; z-index: 4; pointer-events: none; filter: blur(5px);
+  }
+  .cake-wrap.blown .smoke { animation: smokeUp 2.5s ease-out forwards; }
+  
+  @keyframes smokeUp {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.5); }
+    30%  { opacity: 0.6; }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-120px) scale(4); }
+  }
+
+  .hint {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.2rem; color: var(--text-soft); margin-top: 20px;
+  }
+
+  /* Kartu Doa */
+  .doa {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 24px; max-width: 620px; padding: 60px 40px;
+    background: var(--glass-bg);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px rgba(200, 150, 180, 0.2), inset 0 0 20px rgba(255,255,255,0.8);
+    position: relative; margin-top: 50px;
+    animation: pageIn 1s ease;
+    color: var(--text-dark);
+  }
+  
+  .doa::before {
+    content: ''; position: absolute; inset: 12px;
+    border: 2px dashed rgba(240, 138, 159, 0.4); border-radius: 16px; pointer-events: none;
+  }
+
+  .doa .corner { position: absolute; width: 30px; height: 30px; border: 2px solid var(--accent-deep); pointer-events: none; }
+  .doa .corner.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; border-radius: 24px 0 0 0; }
+  .doa .corner.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; border-radius: 0 24px 0 0; }
+  .doa .corner.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; border-radius: 0 0 0 24px; }
+  .doa .corner.br { bottom: -2px; right: -2px; border-left: none; border-top: none; border-radius: 0 0 24px 0; }
+
+  .doa.hidden { display: none; }
+  .doa .icon-elegant { font-size: 3.5rem; margin-bottom: 10px; filter: drop-shadow(0 5px 15px rgba(255, 215, 0, 0.3)); animation: floating 3s infinite; }
+  
+  .doa .display { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--text-dark); text-shadow: none; }
+  .doa-text {
+    font-family: var(--font-body); font-size: 1rem; line-height: 1.9;
+    color: var(--text-soft); max-width: 480px; font-weight: 500;
+  }
+  .doa-text.highlight {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.4rem; color: var(--accent-deep); font-weight: 600; line-height: 1.6;
+    margin-top: 20px; padding: 0 20px; border-left: 2px solid var(--accent-pink); border-right: 2px solid var(--accent-pink);
+  }
+  .doa .btn { margin-top: 30px; }
+
+  /* Final Page */
+  .final-inner { position: relative; }
+  
+  .final-inner::before {
+    content: 'FOREVER'; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); font-family: var(--font-display);
+    font-size: 22vw; font-weight: 700; color: rgba(255, 255, 255, 0.5);
+    z-index: -1; pointer-events: none; white-space: nowrap;
+    letter-spacing: 0.1em;
+  }
+  
+  .final-heart { 
+    font-size: 5rem; color: var(--accent-deep); margin-bottom: 20px; 
+    filter: drop-shadow(0 10px 20px rgba(240, 138, 159, 0.4));
+    animation: heartbeat 1.5s infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.15); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.15); }
+  }
+  
+  .final-title {
+    font-family: var(--font-display); font-style: italic; font-weight: 600;
+    font-size: clamp(4rem, 12vw, 8rem);
+    color: var(--text-dark); line-height: 1; letter-spacing: -0.02em;
+  }
+  .final-title .accent { 
+    color: var(--accent-deep); 
+    text-shadow: 0 5px 20px rgba(240, 138, 159, 0.3);
+  }
+  
+  .final-sub {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.4rem; color: var(--text-soft);
+    max-width: 500px; line-height: 1.7; margin-top: 20px;
+  }
+  
+  .signature {
+    font-family: var(--font-script);
+    font-size: 3rem; color: var(--accent-deep);
+    margin-top: 60px; line-height: 1.2;
+    transform: rotate(-4deg);
+  }
+  
+  .final-date-mark {
+    font-family: var(--font-body); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.6em; text-transform: uppercase; color: var(--text-soft);
+    margin-top: 40px; opacity: 0.8;
+  }
+
+  /* =========================================
+     RESPONSIVE DESIGN (TABLET & MOBILE)
+     ========================================= */
+     
+  /* Tablet / Layar Sedang */
+  @media (max-width: 800px) {
+    .memory-block { 
+      grid-template-columns: 1fr; 
+      gap: 40px; 
+    }
+    .memory-messages { align-items: center; }
+    .message { text-align: left; max-width: 100%; }
+    .memory-photo-wrap::before { width: 260px; height: 260px; }
+    
+    .doa { max-width: 90%; padding: 50px 30px; }
+    .final-inner::before { font-size: 30vw; }
+  }
+
+  /* HP (Mobile) */
+  @media (max-width: 520px) {
+    body { background-attachment: scroll; } /* Fix bug background fixed di iOS */
+    
+    .page-inner { 
+      padding: 50px 16px; 
+      gap: 24px; 
+    }
+    
+    .envelope-container { width: 260px; height: 180px; }
+    .envelope-flap { border-radius: 10px 10px 0 0; }
+    .envelope-seal { width: 44px; height: 44px; font-size: 1.2rem; }
+    .tap-hint { font-size: 0.7rem; letter-spacing: 0.15em; }
+    
+    .surprise-inner { 
+      padding-top: 60px; 
+      padding-bottom: 60px; 
+      gap: 40px; 
+    }
+
+    .landing-photo { width: 220px; margin: 15px auto; } 
+    .memory-photo { max-width: 220px; transform: rotate(-2deg); }
+    
+    .message { font-size: 1.15rem; gap: 20px; }
+    
+    .cake-wrap {
+      transform: scale(0.75); 
+      transform-origin: center top;
+      margin-bottom: -60px; /* Menarik elemen di bawahnya naik agar tidak ada gap besar */
+    }
+    
+    .doa { padding: 40px 20px; gap: 16px; margin-top: 20px; }
+    .doa-text.highlight { font-size: 1.2rem; }
+    
+    .final-title { font-size: 3.5rem; }
+    .final-sub { font-size: 1.1rem; }
+    .signature { font-size: 2rem; margin-top: 40px; }
+    
+    .btn { padding: 14px 28px; font-size: 0.75rem; }
+    
+    .date-ribbon .line { width: 25px; }
+    .date-text { font-size: 0.7rem; padding: 6px 14px; }
+    .age-note { font-size: 0.6rem; letter-spacing: 0.3em; }
+  }
+
+  /* HP Layar Sangat Kecil (seperti iPhone SE) */
+  @media (max-width: 380px) {
+    .landing-photo { width: 180px; }
+    .memory-photo { max-width: 180px; }
+    .cake-wrap { transform: scale(0.65); margin-bottom: -80px; }
+    .display { font-size: 2.5rem; }
+    .script { font-size: 3rem; }
+    .envelope-container { width: 230px; height: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+
+<!-- ============================================================
+     PAGE 0: ENVELOPE (Halaman Awal)
+     ============================================================ -->
+<section id="page-envelope" class="page active">
+  <div class="page-inner envelope-inner">
+    
+    <div class="envelope-text-wrap">
+      <h1 class="envelope-text-top">i have something</h1>
+      <p class="envelope-text-bottom">for you.</p>
+    </div>
+    
+    <!-- Amplop Misterius: Ketika diklik masuk ke halaman pertanyaan -->
+    <div class="envelope-container" onclick="goTo('question')">
+      <div class="envelope-body"></div>
+      
+      <div class="envelope-card">
+        <div class="envelope-card-heart">✦</div>
+        <div class="envelope-card-lines"></div>
+        <div class="envelope-card-lines"></div>
+        <div class="envelope-card-lines"></div>
+      </div>
+      
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">✦</div>
+    </div>
+    
+    <p class="tap-hint">Tap the envelope to open</p>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 2: QUESTION (Halaman Pertanyaan)
+     ============================================================ -->
+<section id="page-question" class="page">
+  <div class="page-inner">
+    <span class="icon-elegant">🤫</span>
+    <p class="eyebrow">Sebuah Pertanyaan</p>
+    <h2 class="display">Ada kejutan nih</h2>
+    <p class="subtitle">
+      Aku sudah menyiapkan sesuatu yang istimewa untukmu.<br>
+      Kamu mau tau??
+    </p>
+    <div class="btn-row">
+      <!-- Jika mau tau sekarang, lanjut ke halaman gabungan (surprise) -->
+      <button class="btn btn-primary" onclick="goTo('surprise')">Mau tau sekarang</button>
+      <button class="btn btn-outline" onclick="goTo('forced')">Enggak dulu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 3: FORCED (Halaman Paksaan)
+     ============================================================ -->
+<section id="page-forced" class="page">
+  <div class="page-inner">
+    <span class="icon-elegant">🥺</span>
+    <p class="eyebrow">Eits, tunggu dulu...</p>
+    <h2 class="display">Jangan gitu dongg</h2>
+    <p class="subtitle">
+      Aku beneran niat banget nyiapin ini buat kamu lohhh.<br>
+      Pleaseee mau yaa? Aku janji ini worth it. 
+    </p>
+    <button class="btn btn-primary" onclick="goTo('surprise')">Oke deh, aku mau</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 4: SURPRISE (Gabungan Landing & Kenangan)
+     ============================================================ -->
+<section id="page-surprise" class="page">
+  <div class="page-inner surprise-inner">
+
+    <!-- MERGED: Bagian Landing (Happy Birthday) -->
+    <div class="merged-landing">
+      <p class="eyebrow">A Little Surprise</p>
+      <h1 class="display">Happy Birthday,</h1>
+      <h1 class="script">Putri</h1>
+
+      <div class="date-ribbon">
+        <span class="line left"></span>
+        <span class="date-text">05 Desember 2026</span>
+        <span class="line right"></span>
+      </div>
+      <p class="age-note">Eighteen &nbsp;·&nbsp; Est. 2008</p>
+
+      <div class="polaroid landing-photo">
+        <div class="photo-fallback">🌷</div>
+        <img src="foto-pacar.jpg" alt="Foto Sayang" onerror="this.style.display='none'">
+        <span class="polaroid-caption">Sweet Eighteen</span>
+      </div>
+
+      <div class="divider"><span class="diamond"></span></div>
+
+      <p class="subtitle">
+        Hari ini adalah harimu. Ada sesuatu yang sudah aku siapkan<br>
+        dengan sepenuh hati khusus buat kamu :D.
+      </p>
+    </div>
+
+    <!-- Pembatas antar section -->
+    <div class="divider"><span class="diamond"></span></div>
+
+    <!-- TAMBAHAN: Petunjuk Scroll ke bawah -->
+    <p class="scroll-hint" style="margin-bottom: 10px;">↓ Scroll ke bawah ↓</p>
+
+    <!-- Bagian Kenangan -->
+    <div class="section-header">
+      <p class="eyebrow">For You</p>
+      <h2 class="display">Kenangan & Pesan</h2>
+      <p class="subtitle">Sedikit memori dan kata-kata dari aku untukmu.</p>
+    </div>
+
+    <div class="memory-block">
+      <div class="memory-photo-wrap">
+        <div class="polaroid memory-photo">
+          <div class="photo-fallback">💑</div>
+          <img src="foto-kita.jpg" alt="Foto Kita" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <div class="memory-messages">
+        <p class="message">Terima kasih sudah menjadi bagian terindah dari hidupku.</p>
+        <p class="message">Setiap detik yang aku lewati bersamamu selalu jadi momen paling berharga bagiku.</p>
+        <p class="message">Aku bersyukur setiap hari dipertemukan denganmu.</p>
+        <p class="message">You're my favorite person — always and forever.</p>
+      </div>
+    </div>
+
+    <div class="divider"><span class="diamond"></span></div>
+
+    <p class="scroll-hint">↓ Scroll ke bawah, ada satu hal lagi ↓</p>
+
+    <div class="cake-section">
+      <p class="eyebrow">Make a Wish</p>
+      <h2 class="display">Tiup Lilinnya</h2>
+      <p class="subtitle">Klik kue di bawah ini untuk meniup lilinnya ya babee.</p>
+
+      <div class="cake-wrap" id="cake">
+        <div class="cake-shadow"></div>
+        <div class="cake-plate"></div>
+
+        <div class="tier tier-1"></div>
+        <div class="tier tier-2"></div>
+        <div class="tier tier-3">
+          <span class="sprinkle s1"></span>
+          <span class="sprinkle s2"></span>
+          <span class="sprinkle s3"></span>
+          <span class="sprinkle s4"></span>
+          <span class="sprinkle s5"></span>
+          <span class="sprinkle s6"></span>
+        </div>
+
+        <div class="candle"></div>
+        <div class="flame" id="flame"></div>
+        <div class="smoke" id="smoke"></div>
+      </div>
+
+      <p class="hint">Ayok Tiup sambil berdoa ya...</p>
+    </div>
+
+    <div class="doa hidden" id="doa">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <span class="icon-elegant">🌠</span>
+      <h2 class="display">Selamat Ulang Tahun Putriii</h2>
+      <p class="doa-text">Semoga semua impian yang kamu rajut dalam doa, satu per satu mulai terwujud di tahun ini dan tahun-tahun berikutnya.</p>
+      <p class="doa-text">Semoga kamu selalu diberikan kesehatan yang prima dan hati yang tenang dalam menjalani hari-harimu.</p>
+      <p class="doa-text">Dan yang paling aku doakan...</p>
+      <p class="doa-text highlight">
+        Semoga hubungan kita terus langgeng sampai masa depan, sampai kapan pun. Aku janji akan selalu setia dan Aku akan selalu ada untukmu. ❤️
+      </p>
+      <button class="btn btn-primary" onclick="goTo('final')">Lanjut →</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE 5: FINAL (Halaman Penutup)
+     ============================================================ -->
+<section id="page-final" class="page">
+  <div class="page-inner final-inner">
+    <div class="final-heart">❤</div>
+    <h1 class="final-title">I <span class="accent">Love</span> You</h1>
+    <p class="final-sub">Terima kasih sudah hadir di hidupku. Selamat ulang tahun cintakuu.</p>
+    <p class="signature">—  From Your Beloved Boyfriend</p>
+    <p class="final-date-mark">05 · 12 · 2026</p>
+  </div>
+</section>
+
+<script>
+/* Navigation */
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + pageId);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+/* Floating elements */
+const bg = document.getElementById('bgHearts');
+function spawnHeart() { 
+  const s = document.createElement('span');
+  const emojis = ['🎈', '🎁', '🎂', '🎉', '🎊', '🧁', '🎀', '💖'];
+  s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.fontSize = (16 + Math.random() * 22) + 'px'; 
+  s.style.animationDuration = (10 + Math.random() * 8) + 's';
+  bg.appendChild(s);
+  setTimeout(() => s.remove(), 18000);
+}
+setInterval(spawnHeart, 1000); 
+for (let i = 0; i < 6; i++) setTimeout(spawnHeart, i * 200);
+
+/* Cake — blow candles + Confetti Poppers */
+let candlesBlown = false;
+const cake = document.getElementById('cake');
+const flame = document.getElementById('flame');
+const doa = document.getElementById('doa');
+
+const popperColors = ['#ffb7c5', '#f08a9f', '#f5d79e', '#ffffff', '#fce4ec', '#d4e4ff'];
+
+cake.addEventListener('click', () => {
+  if (candlesBlown) return;
+  candlesBlown = true;
+  cake.classList.add('blown');
+  flame.classList.add('blown');
+  
+  // 1. Tembakan Popper KIRI
+  confetti({
+    particleCount: 150,
+    spread: 80,
+    origin: { y: 0.8, x: 0.1 },
+    angle: 60,
+    colors: popperColors,
+    zIndex: 999,
+    startVelocity: 45
+  });
+  
+  // 2. Tembakan Popper KANAN
+  confetti({
+    particleCount: 150,
+    spread: 80,
+    origin: { y: 0.8, x: 0.9 },
+    angle: 120,
+    colors: popperColors,
+    zIndex: 999,
+    startVelocity: 45
+  });
+
+  setTimeout(() => {
+    doa.classList.remove('hidden');
+    
+    // 3. Ledakan Confetti di tengah saat kotak doa muncul
+    setTimeout(() => {
+      confetti({
+        particleCount: 100,
+        spread: 100,
+        origin: { y: 0.5 },
+        colors: popperColors,
+        zIndex: 999
+      });
+    }, 300);
+
+    setTimeout(() => doa.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  }, 1400);
+});
+
+/* Photo fallbacks */
+document.querySelectorAll('.polaroid img').forEach(img => {
+  img.addEventListener('error', () => { img.style.display = 'none'; });
+  if (img.complete && img.naturalWidth === 0) img.style.display = 'none';
+});
+</script>
+</body>
+</html>
